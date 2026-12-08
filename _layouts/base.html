@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau -->
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+<!-- The shared PRISM shell, as on pain001.com and camt053.com, with the
+     askiso.io additions: the WebAssembly engine, the contact form origin
+     and the two app stylesheets. `no-js` is removed before first paint. -->
+<html lang="{{language}}" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{{title}}</title>
+
+    <!-- Same-origin scripts, styles and fonts; images only from cloudcdn.pro.
+         wasm-unsafe-eval lets the workspace and the playground compile the
+         askiso.wasm engine. It allows WebAssembly compilation only, not
+         eval() in JavaScript. The contact form posts to Formspree. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: https://cloudcdn.pro; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self' https://formspree.io"
+    />
+    <meta http-equiv="Permissions-Policy" content="accelerometer=(), autoplay=(self), camera=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=()" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    {{!primary}}
+    {{!opengraph}}
+    {{!twitter}}
+    {{!apple}}
+    {{!microsoft}}
+
+    <meta property="og:image" content="https://cloudcdn.pro/askiso/v1/og/askiso.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AskISO: ISO 20022 validator and CBPR+ SR2025 workspace" />
+    <meta name="twitter:image" content="https://cloudcdn.pro/askiso/v1/og/askiso.png" />
+    <meta name="accessibility" content="ARIA, fullKeyboardControl, noFlashingHazard" />
+
+    <link rel="canonical" href="{{permalink}}" />
+    <link rel="alternate" hreflang="{{language}}" href="{{permalink}}" />
+    <link rel="alternate" hreflang="x-default" href="{{permalink}}" />
+    <link rel="alternate" type="application/rss+xml" title="AskISO RSS" href="/rss.xml" />
+    <link rel="alternate" type="application/atom+xml" title="AskISO Atom" href="/atom.xml" />
+    <link rel="alternate" type="application/feed+json" title="AskISO JSON Feed" href="/feed.json" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="https://cloudcdn.pro/askiso/v1/logos/askiso.svg" sizes="any" />
+    <link rel="apple-touch-icon" href="https://cloudcdn.pro/askiso/v1/logos/askiso.png" />
+
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)" />
+    <meta name="view-transition" content="same-origin" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://askiso.io/#website",
+            "url": "https://askiso.io/",
+            "name": "AskISO",
+            "description": "{{description}}",
+            "inLanguage": "{{language}}",
+            "publisher": { "@id": "https://askiso.io/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://askiso.io/#organization",
+            "name": "AskISO",
+            "url": "https://askiso.io/",
+            "logo": "https://cloudcdn.pro/askiso/v1/logos/askiso.png",
+            "description": "Open-source ISO 20022 tooling: validation, linting, scheme rule checks and SWIFT MT conversion.",
+            "sameAs": ["https://github.com/sebastienrousseau/askiso"]
+          },
+          {
+            "@type": "WebPage",
+            "@id": "{{permalink}}#webpage",
+            "url": "{{permalink}}",
+            "name": "{{title}}",
+            "description": "{{description}}",
+            "inLanguage": "{{language}}",
+            "isPartOf": { "@id": "https://askiso.io/#website" },
+            "publisher": { "@id": "https://askiso.io/#organization" },
+            "datePublished": "{{date}}"
+          }
+        ]
+      }
+    </script>
+
+    <!-- PRISM, then the askiso.io component extensions, then the AskISO
+         components (terminal sessions, deadline, contact, status colours).
+         The workspace and the playground load their own app stylesheet,
+         and only those two pages pay for it. Everything here lives in
+         _layouts/, so ssg fingerprints it and adds integrity hashes. -->
+    <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="{{site_path}}styles.css" />
+    <link rel="stylesheet" href="{{site_path}}askiso-prism.css" />
+    <link rel="stylesheet" href="{{site_path}}askiso.css" />
+    {{#if nav_playground}}<link rel="stylesheet" href="{{site_path}}playground.css" />{{/if}}
+    {{#if nav_workspace}}<link rel="stylesheet" href="{{site_path}}workspace.css" />{{/if}}
+    <link rel="preload" href="{{site_path}}terminal.js" as="script" />
+    <script src="{{site_path}}theme-init.js"></script>
+    {{#block "head"}}{{/block}}
+  </head>
+
+  <body class="prism-theme">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    {{> header}}
+
+    <main id="main-content">
+      {{#block "main"}}{{/block}}
+    </main>
+
+    {{> footer}}
+
+    <script src="{{site_path}}main.js" defer></script>
+    <script src="{{site_path}}askiso-prism.js" defer></script>
+    <!-- Wraps shell blocks in terminal chrome and types them out. Not
+         deferred: it is the last element in the body, so everything it
+         changes is already parsed, and it runs before the first paint. -->
+    <script src="{{site_path}}terminal.js"></script>
+    {{#block "scripts"}}{{/block}}
+  </body>
+</html>

@@ -1,0 +1,119 @@
+{{#extends "base"}}
+{{#block "main"}}
+<section class="hero" aria-labelledby="pg-heading">
+  <div class="container stack">
+    <p class="eyebrow">{{eyebrow}}</p>
+    <h1 id="pg-heading">{{headline}}</h1>
+    <p class="lead">{{lead}}</p>
+    <p class="privacy"><span class="dot" aria-hidden="true"></span>Everything runs locally. Your messages never leave this tab.</p>
+    <p id="status">The engine loads automatically when you start using a tool.</p>
+  </div>
+</section>
+
+<!-- Scoped: the app brings its own .panel, .row and .field, and every one of
+     those names means something else in the design system. -->
+<div class="playground">
+<nav class="tabs" aria-label="Tools" id="tools">
+  <div class="wrap">
+    <div class="tablist" role="tablist">
+      <button role="tab" aria-selected="true" data-panel="generate">Generate a sample</button>
+      <button role="tab" aria-selected="false" data-panel="codes">Code sets</button>
+      <button role="tab" aria-selected="false" data-panel="stats">The standard</button>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- GENERATE -->
+  <section class="panel" data-panel="generate" data-active="true" role="tabpanel">
+    <h2>Generate a message</h2>
+    <p class="hint">Synthetic messages with valid identifiers and rail-appropriate defaults. Useful for testing pipelines without real payment data.</p>
+    <div class="row">
+      <div class="field">
+        <label for="gen-type">Message type</label>
+        <select id="gen-type">
+          <option value="pacs.008">pacs.008 — FI to FI Customer Credit Transfer</option>
+          <option value="pacs.009">pacs.009 — Financial Institution Credit Transfer</option>
+          <option value="pain.001">pain.001 — Customer Credit Transfer Initiation</option>
+          <option value="camt.053">camt.053 — Bank to Customer Statement</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="gen-preset">Rail</label>
+        <select id="gen-preset">
+          <option value="sepa">SEPA</option>
+          <option value="target2">TARGET2</option>
+          <option value="chaps">CHAPS</option>
+          <option value="standard">Standard</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="gen-amount">Amount</label>
+        <input type="text" id="gen-amount" value="25000.00" size="10">
+      </div>
+      <button class="act" id="gen-go">Generate</button>
+    </div>
+    <div class="out" id="gen-out"></div>
+  </section>
+
+  <!-- CODES -->
+  <section class="panel" data-panel="codes" role="tabpanel">
+    <h2>External code sets</h2>
+    <p class="hint">Return reasons, payment purposes, transaction statuses and balance types. Search by code, name, or description.</p>
+    <div class="row">
+      <div class="field grow-240">
+        <label for="codes-q">Code or keyword</label>
+        <input type="text" id="codes-q" value="AC04" placeholder="AC04, account closed, purpose…">
+      </div>
+      <button class="act" id="codes-go">Look up</button>
+    </div>
+    <div class="out" id="codes-out"></div>
+  </section>
+
+  <!-- STATS -->
+  <section class="panel" data-panel="stats" role="tabpanel">
+    <h2>The published standard</h2>
+    <p class="hint">Message definitions by business area, across every message set the Registration Authority publishes.</p>
+    <div class="out" id="stats-out"></div>
+  </section>
+
+  <div class="notice">
+    <strong>Need the schema text?</strong> AskISO does not redistribute ISO 20022 specifications.
+    Download the message sets you need free of charge from
+    <a href="https://www.iso20022.org/iso-20022-message-definitions" rel="noopener">iso20022.org</a>,
+    then use the CLI for full XSD validation:
+    <code>askiso catalog add ~/Downloads/&lt;set&gt;.zip</code>.
+    <br><br>
+    This is not the official ISO 20022 site. The sole source of up-to-date material is
+    <a href="https://www.iso20022.org/" rel="noopener">iso20022.org</a>.
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><strong>AskISO</strong> — the ISO 20022 command line. This page runs the identical Go engine compiled to WebAssembly, so results match the CLI exactly.</p>
+    <p>Install: <code>go install github.com/sebastienrousseau/askiso/cmd/askiso@latest</code></p>
+    <p>Dual-licensed Apache-2.0 or MIT. ISO 20022 is a registered standard of the International Organization for Standardization.</p>
+  </div>
+</footer>
+</div>
+
+<!-- Prose below the tools. Somebody who came to generate a message does not
+     read it; somebody deciding whether this page or the workspace is the one
+     they want does, and so does a search engine. -->
+<section class="section" aria-labelledby="pg-about-heading">
+  <div class="container prose">
+    <h2 id="pg-about-heading">About these tools</h2>
+    {{!content}}
+  </div>
+</section>
+
+<!-- Deferred. It is the Go runtime's JavaScript shim, and nothing needs it
+     until the engine is instantiated — which happens on first interaction, not
+     on load. Loaded synchronously it blocked rendering for 600ms to deliver
+     17KB that would not be called for seconds, if at all. -->
+<script src="{{site_path}}wasm_exec.js" defer></script>
+<script src="{{site_path}}catalogue.js" defer></script>
+<script src="{{site_path}}playground.js" defer></script>
+{{/block}}

@@ -1,0 +1,111 @@
+{{#extends "base"}}
+{{#block "main"}}
+<section class="hero ws-hero" aria-labelledby="ws-heading">
+  <div class="container stack">
+    <p class="eyebrow">{{eyebrow}}</p>
+    <h1 id="ws-heading">{{headline}}</h1>
+    <p class="lead">{{lead}}</p>
+    <p class="ws-status" id="ws-status" role="status">The engine loads automatically as soon as you begin using the page.</p>
+  </div>
+</section>
+
+<div class="workspace">
+  <div class="ws-grid">
+
+    <!-- Sources: what an answer is grounded in. Naming them is what makes the
+         no-redistribution model legible — the visitor sees their own files
+         listed, not ours. -->
+    <aside class="ws-col ws-col-sources" aria-labelledby="ws-sources-h">
+      <h2 id="ws-sources-h" class="ws-col-title">Sources</h2>
+      <div id="ws-sources"></div>
+
+      <!-- The catalogue belongs here, in Sources, rather than on another page.
+           Sources is the panel that answers "what is this answer based on", and
+           the schemas are the largest part of that answer. Sending somebody to
+           a different page to choose them, then back again, was the clearest
+           piece of the overlap between the two tools. -->
+      <div class="cat-picker">
+        <div class="row">
+          <button class="act ghost" id="cat-pick" type="button">Choose your catalogue folder…</button>
+          <button class="act ghost" id="cat-forget" type="button">Forget it</button>
+        </div>
+        <p class="cat-status" id="cat-status" role="status">No catalogue selected.</p>
+      </div>
+
+      <p class="ws-note">
+        Schema validation needs the schemas themselves, which AskISO does not
+        ship. Download the message sets you need from
+        <a href="https://www.iso20022.org/" rel="noopener">iso20022.org</a>, free
+        of charge, and point this at the folder. Your browser reads them
+        locally; they are never uploaded.
+      </p>
+    </aside>
+
+    <!-- Ask: one input, dispatched by what it is. -->
+    <section class="ws-col ws-col-ask" aria-labelledby="ws-ask-h">
+      <h2 id="ws-ask-h" class="ws-col-title">Ask</h2>
+
+      <label class="sr" for="ws-input">A message, a message identifier, or a question</label>
+      <textarea id="ws-input" spellcheck="false" rows="6"
+        placeholder="Paste an ISO 20022 message or a SWIFT MT message. Or type pacs.008, an IBAN, a BIC, or what you are looking for."></textarea>
+
+      <p class="ws-intent" id="ws-intent" aria-live="polite"></p>
+
+      <!-- Every example has to succeed. A demonstration button that returns
+           "nothing matches" teaches a first-time visitor that the tool does not
+           work, which was exactly what the old "A question" example did: the
+           workspace matches identifiers, not free text, so it could only ever
+           fail. Questions in words belong on the FAQ, and that is where the
+           empty result now points. -->
+      <div class="row">
+        <button class="act" id="ws-go" type="button">Ask</button>
+        <button class="act ghost" type="button" data-ws-example="pacs.008">Look up pacs.008</button>
+        <button class="act ghost" type="button" data-ws-example="GB29NWBK60161331926819">Check an IBAN</button>
+        <button class="act ghost" type="button" data-ws-example="{1:F01BANKGB2LAXXX0000000000}{2:I103BANKDEFFXXXXN}{4:
+:20:REF123456
+:23B:CRED
+:32A:260826EUR5000,00
+:50K:/GB33BUKB20201555555555
+ACME INTERNATIONAL CORP
+:59:/FR7630006000011234567890189
+GLOBAL LOGISTICS GMBH
+:71A:SHA
+-}">Convert a SWIFT MT message</button>
+      </div>
+
+      <div class="ws-answer" id="ws-answer" aria-live="polite">
+        <p class="ws-note">Answers appear here. Every finding names the rule it
+        came from and the path in the document, so it can be checked rather
+        than taken on trust.</p>
+      </div>
+    </section>
+
+    <!-- Studio: what leaves the page. -->
+    <aside class="ws-col ws-col-studio" aria-labelledby="ws-studio-h">
+      <h2 id="ws-studio-h" class="ws-col-title">Studio</h2>
+      <div id="ws-studio"></div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- Prose below the tool. Somebody who has already pasted a message does not
+     read it, but somebody deciding whether to trust the tool does — and so does
+     a search engine, which otherwise sees a page with almost no text on it. -->
+<section class="section" aria-labelledby="ws-about-heading">
+  <div class="container prose">
+    <h2 id="ws-about-heading">About the workspace</h2>
+    {{!content}}
+  </div>
+</section>
+
+<!-- Deferred. It is the Go runtime's JavaScript shim, and nothing needs it
+     until the engine is instantiated — which happens on first interaction, not
+     on load. Loaded synchronously it blocked rendering for 600ms to deliver
+     17KB that would not be called for seconds, if at all. -->
+<script src="{{site_path}}wasm_exec.js" defer></script>
+<script src="{{site_path}}catalogue.js" defer></script>
+<script src="{{site_path}}evidence.js" defer></script>
+<script src="{{site_path}}workspace.js" defer></script>
+<script src="{{site_path}}workspace-boot.js" defer></script>
+{{/block}}
