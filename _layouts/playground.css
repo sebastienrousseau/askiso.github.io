@@ -539,3 +539,11 @@ body.has-catalogue .playground #cat-forget { display: inline-flex; }
 .playground code {
   overflow-wrap: anywhere;
 }
+
+/* On paper the tool bar is a heading row, not a sticky strip that would
+   repeat at the top of every printed page. */
+@media print {
+  .playground nav.tabs {
+    position: static;
+  }
+}
