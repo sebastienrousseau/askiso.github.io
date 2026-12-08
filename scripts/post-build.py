@@ -94,8 +94,9 @@ def fix_page(page: Path, version: str, modified: str) -> str | None:
             rf"\g<1>{url}\g<2>",
             text,
         )
+    # Skipped when present, so a second run leaves the page unchanged.
     text = re.sub(
-        r'("datePublished": "[^"]*")',
+        r'("datePublished": "[^"]*")(?!,\s*"dateModified")',
         rf'\1,\n            "dateModified": "{modified}"',
         text,
         count=1,
@@ -123,7 +124,8 @@ def write_sitemap(version: str, date: str) -> list[tuple[str, str]]:
     for page in sorted(OUT.rglob("*.html")):
         modified = dates.get(source_of(page), date)
         url = fix_page(page, version, modified)
-        if url and page.relative_to(OUT).parts[0] not in SKIP_IN_SITEMAP:
+        top = Path(page.relative_to(OUT).parts[0]).stem  # 404/ or 404.html
+        if url and top not in SKIP_IN_SITEMAP:
             entries.append((url, title_of(page)))
             rows.append(
                 f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{modified}</lastmod>\n  </url>\n"
