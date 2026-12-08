@@ -103,7 +103,9 @@
   appearance: none;
   min-height: 44px;
   background: none;
-  border: 0;
+  /* Transparent, not none: forced colours paint it, so the tab keeps an
+     outline when backgrounds are dropped. */
+  border: 1px solid transparent;
   border-radius: 999px;
   padding: 0.5rem 0.95rem;
   font-family: inherit;
