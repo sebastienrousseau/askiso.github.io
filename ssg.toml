@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Site configuration for askiso.io, built with `make build`.
+# The paths are relative to the repository root.
+
+site_name = "AskISO"
+site_title = "AskISO — the developer's ISO 20022 toolchain"
+site_description = "Validate, convert, generate and remediate ISO 20022 financial messages from your terminal, your editor, your CI pipeline or your AI assistant. Open source, ships no specification content, runs entirely on your machine."
+base_url = "https://askiso.io"
+language = "en-GB"
+
+content_dir = "content"
+template_dir = "_layouts"
+output_dir = "public"
+
+# Agentic discovery: /agents.txt only. AskISO's MCP server (askiso-mcp)
+# runs locally over stdio, and the site has no OpenAPI endpoint, so the
+# generated /.well-known/mcp.json (an HTTP transport at
+# /.well-known/mcp) and ai-plugin.json (an /openapi.yaml) would point at
+# endpoints that do not exist. Both stay off.
+[agents]
+agents_txt = true
+ai_plugin = false
+
+[agents.mcp]
+enabled = false
