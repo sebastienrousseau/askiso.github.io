@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
-# CodeQL over the layouts' scripts, the Worker and the Python build
+# CodeQL over the layouts' and the app's scripts, the Worker and the Python build
 # scripts. A static site, but one that ships first-party JavaScript to
 # every visitor.
 name: CodeQL
@@ -30,6 +30,7 @@ jobs:
           - language: javascript-typescript
             paths: |
                 - _layouts
+                - static
                 - worker
           - language: python
             paths: |
