@@ -1,77 +1,44 @@
-<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau -->
-<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Five link columns, three assurance statements and the legal line, all
+     from front matter: `footer1_title` and `footer1_links` (list items, raw
+     HTML) to `footer5_*`, `assurance1` to `assurance3` (raw HTML), then
+     `footer_status`, `copyright_*` and `legal_note`. -->
 <footer class="site-footer">
   <div class="container">
     <div class="footer-cols">
       <div>
-        <h2>Solutions</h2>
-        <ul>
-          <li><a href="/workspace/">Check a message</a></li>
-          <li><a href="/deadline/">Structured address readiness</a></li>
-          <li><a href="/playground/">Generate a sample message</a></li>
-          <li><a href="/solutions/">All solutions</a></li>
-        </ul>
+        <h2>{{footer1_title}}</h2>
+        <ul>{{!footer1_links}}</ul>
       </div>
       <div>
-        <h2>Standards</h2>
-        <ul>
-          <li><a href="/knowledge/">Knowledge centre</a></li>
-          <li><a href="/messages/">Every ISO 20022 message</a></li>
-          <li><a href="/messages/pacs.008.001.13/">pacs.008, customer credit transfer</a></li>
-          <li><a href="/messages/pain.001.001.12/">pain.001, payment initiation</a></li>
-          <li><a href="/messages/camt.053.001.13/">camt.053, bank statement</a></li>
-        </ul>
+        <h2>{{footer2_title}}</h2>
+        <ul>{{!footer2_links}}</ul>
       </div>
       <div>
-        <h2>Developers</h2>
-        <ul>
-          <li><a href="/docs/">Command reference</a></li>
-          <li><a href="/mcp/">MCP servers for agents</a></li>
-          <li><a href="/faq/">Frequently asked questions</a></li>
-          <li><a href="https://github.com/sebastienrousseau/askiso" rel="noopener noreferrer">Source on GitHub</a></li>
-          <li><a href="https://github.com/sebastienrousseau/askiso/releases" rel="noopener noreferrer">Releases</a></li>
-        </ul>
+        <h2>{{footer3_title}}</h2>
+        <ul>{{!footer3_links}}</ul>
       </div>
       <div>
-        <h2>About us</h2>
-        <ul>
-          <li><a href="/about/">Who builds AskISO</a></li>
-          <li><a href="/vision/">Vision and mission</a></li>
-          <li><a href="/innovation/">What we are building</a></li>
-          <li><a href="/news/">News and releases</a></li>
-          <li><a href="/contact/">Contact us</a></li>
-        </ul>
+        <h2>{{footer4_title}}</h2>
+        <ul>{{!footer4_links}}</ul>
       </div>
       <div>
-        <h2>Why trust it</h2>
-        <ul>
-          <li><a href="/conformance/">Conformance evidence</a></li>
-          <li><a href="/legal/">Legal and privacy</a></li>
-          <li><a href="https://github.com/sebastienrousseau/askiso/blob/main/SECURITY.md" rel="noopener noreferrer">Security policy</a></li>
-          <li><a href="https://www.iso20022.org/" rel="noopener noreferrer">ISO 20022 Registration Authority</a></li>
-          <li><a href="/rss.xml">RSS</a> · <a href="/atom.xml">Atom</a> · <a href="/sitemap.xml">Sitemap</a></li>
-        </ul>
+        <h2>{{footer5_title}}</h2>
+        <ul>{{!footer5_links}}</ul>
       </div>
     </div>
 
-    <!-- The three questions a payments team asks before adopting anything:
-         where its data goes, whether it is a licence risk, and what it costs. -->
+    <!-- The three questions a team asks before adopting a tool: where its
+         data goes, whether it is a licence risk, and what it costs. -->
     <div class="footer-assurance">
-      <p><strong>Your messages never leave your machine.</strong> The command line runs
-      locally and the browser build runs inside your tab. There is no AskISO-operated
-      service that could receive a payment instruction.</p>
-      <p><strong>No specification content is redistributed.</strong> AskISO indexes the
-      standard and links to the Registration Authority, which publishes the schemas and
-      message definition reports free of charge.</p>
-      <p><strong>Open source, permissively licensed.</strong> Apache-2.0 or MIT, at your
-      option, with no account, API key or licence server.</p>
+      <p>{{!assurance1}}</p>
+      <p>{{!assurance2}}</p>
+      <p>{{!assurance3}}</p>
     </div>
 
     <div class="footer-bottom">
-      <!-- ASKISO_RELEASE is replaced at build time with the askiso release
-           the site reflects. -->
-      <p class="footer-status"><span class="status-dot" aria-hidden="true"></span>AskISO ASKISO_RELEASE · Apache-2.0 or MIT</p>
-      <p class="footer-note">© 2026 <a href="https://sebastienrousseau.com/" rel="external author">Sebastien Rousseau</a>. ISO 20022 is a trade mark of ISO. AskISO is an independent open-source project and is not affiliated with ISO or SWIFT. <a href="/legal/">Legal and privacy</a>.</p>
+      <p class="footer-status"><span class="status-dot" aria-hidden="true"></span>{{footer_status}}</p>
+      <p class="footer-note">© {{copyright_year}} <a href="{{copyright_url}}" rel="external author">{{copyright_holder}}</a>. {{!legal_note}}</p>
       <p class="footer-credit">Built with the <a class="made-with-ssg" href="https://docs.static-site-generator.com/ssg/">Static Site Generator (ssg)</a>.</p>
       <div class="footer-utilities">
         <button class="theme-toggle" id="mode-toggle" type="button" data-label-light="Light" data-label-dark="Dark">

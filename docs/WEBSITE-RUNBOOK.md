@@ -135,6 +135,11 @@ Website workflow) until this site; the library's own documentation is the
 
 ## Log
 
+- 2026-12-08: the layouts became the anonymous workspace theme
+  (THEME_SHA pending until ssg-themes publishes `themes/workspace`);
+  `make build` passes and the built pages match the previous build but
+  for the terminal title attribute and whitespace; `interact.mjs` passes
+  every check.
 - 2026-12-08: repository created; site built with ssg 0.0.77 on the
   askiso theme, engine and message pages from askiso
   a613ee6c1fe122682eaf9a8989aa25096f6364f6 (v0.0.8). `make build` passes

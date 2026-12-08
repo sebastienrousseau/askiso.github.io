@@ -16,7 +16,7 @@ help:
 	@echo "make build  - build the engine and the site into public/, and run every check"
 	@echo "make engine - build askiso.wasm and the message pages from askiso at ASKISO_SHA"
 	@echo "make serve  - build, then serve public/ on http://127.0.0.1:8000"
-	@echo "make theme-sync THEME_DIR=<ssg-themes>/themes/askiso - copy _layouts/ from the theme"
+	@echo "make theme-sync THEME_DIR=<ssg-themes>/themes/workspace - copy _layouts/ from the theme"
 	@echo "make clean  - remove build output"
 
 $(ASKISO_DIR):
@@ -26,8 +26,10 @@ $(ASKISO_DIR):
 engine: $(ASKISO_DIR)
 	bash scripts/engine.sh $(ASKISO_DIR) $(ASKISO_SHA) $(ASKISO_VERSION)
 	python3 scripts/message-anchors.py content/messages/index.md
+	python3 scripts/site-keys.py --write content/messages
 
-# validate_contrast.py gates the colour tokens (WCAG AAA text, 3:1 UI);
+# site-keys.py fails when a page lacks the site-wide front matter the
+# anonymous theme reads (site-keys.toml); validate_contrast.py gates the colour tokens (WCAG AAA text, 3:1 UI);
 # post-build.py finishes the output and fails unless ssg's own quality
 # gate passed 10/10; the schema scripts add the structured data the
 # askiso.io pages carried; `ssg audit` then checks the final files (WCAG,
@@ -35,6 +37,7 @@ engine: $(ASKISO_DIR)
 # canonical URLs, hreflang, og:url and the sitemap.
 build: engine
 	rm -rf public
+	python3 scripts/site-keys.py --check content
 	python3 scripts/validate_contrast.py
 	ssg build -f ssg.toml -q
 	python3 scripts/anchor_headings.py public
@@ -54,8 +57,11 @@ build: engine
 serve: build
 	python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
-# The layouts come from the askiso theme in ssg-themes.github.io; CI
-# fails when _layouts/ differs from the theme at its pinned commit.
+# The layouts come from the anonymous workspace theme in
+# ssg-themes.github.io; CI fails when _layouts/ differs from the theme at
+# its pinned commit. The app scripts the workspace and the playground name
+# in their front matter live in static/, not in the theme.
+THEME_DIR ?= .theme/themes/workspace
 theme-sync:
 	@test -d "$(THEME_DIR)/_layouts" || { echo "theme not found at $(THEME_DIR) (set THEME_DIR)"; exit 1; }
 	rm -rf _layouts

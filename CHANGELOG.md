@@ -7,6 +7,14 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The layouts are the anonymous workspace theme from ssg-themes
+  (`themes/workspace`): the brand, origins, images, form host,
+  Developers panel, footer columns and legal line come from
+  `site-keys.toml`, which `scripts/site-keys.py` writes into every page
+  and `make build` checks. The workspace and playground app scripts
+  moved from `_layouts/` to `static/`, at the same URLs, and the pages
+  name them in front matter. The pages render as before.
+
 - askiso.io in its own repository, built with ssg 0.0.77 on the askiso
   theme (derived from the camt053.com and pain001.com themes): every page
   the library's GitHub Pages site published, at the same URLs, with the
@@ -23,6 +31,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and Dependabot for the workflows' actions.
 
 ### Changed
+
+- `scripts/post-build.py` is idempotent: a second run no longer adds a
+  second `dateModified` to every page or puts `/404/` back into the
+  sitemap.
+- The build scripts are formatted with ruff.
 
 - The contact form's confirmation page moved from `/contact/sent/` to
   `/thanks/` (ssg's form check treats any page under `/contact/` as the

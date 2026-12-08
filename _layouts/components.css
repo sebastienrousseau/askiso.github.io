@@ -1,16 +1,13 @@
-/* SPDX-FileCopyrightText: 2026 Sebastien Rousseau
-   SPDX-License-Identifier: Apache-2.0 OR MIT
+/* SPDX-License-Identifier: MIT
 
-   AskISO components on PRISM.
+   App and product components on PRISM.
 
-   Loaded after styles.css and askiso-prism.css. PRISM carries the shared
-   tokens (--ink, --surface, --accent, --line ...); this file adds the
-   tokens the workspace and the playground use that PRISM does not
-   define, and the AskISO components PRISM has no opinion about: status
-   colours, terminal sessions, the deadline band and countdown, the
-   contact form, metric tiles and the footer assurance. The component
-   rules are taken unchanged from the askiso.io brand layer (web/_layouts/
-   brand.css in sebastienrousseau/askiso). */
+   Loaded after styles.css and workspace-prism.css. PRISM carries the
+   shared tokens (--ink, --surface, --accent, --line ...); this file adds
+   the tokens the workspace and the playground use that PRISM does not
+   define, and the components PRISM has no opinion about: status colours,
+   terminal sessions, the notice band and countdown, the contact form,
+   metric tiles and the footer assurance. */
 
 /* ---------------------------------------------------------------------------
    Tokens the app stylesheets use and PRISM does not define
@@ -65,11 +62,12 @@
 
 :root,
 :root[data-theme="light"] {
-  --crit: #a01b3e;
+  /* Each ink holds 7:1 on its own tint and on white. */
+  --crit: #8a1532;
   --crit-bg: #fbe9ee;
-  --warn: #a8560a;
+  --warn: #7a3e05;
   --warn-bg: #fcefe0;
-  --good: #10654a;
+  --good: #0b5640;
   --good-bg: #e2f1ea;
   --shadow: 0 1px 2px rgb(14 26 29 / 5%), 0 8px 24px -18px rgb(14 26 29 / 35%);
 }
@@ -135,7 +133,8 @@
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.06em;
-  color: #7c94a0;
+  /* 8.2:1 on the bar. */
+  color: #a9bcc6;
 }
 
 /* The block sits on its own dark ground regardless of theme: a terminal that
@@ -424,11 +423,9 @@ pre.highlight.language-console {
 /* Off-screen rather than display:none: a field that is not rendered is not
    submitted, and a bot filling it in is the entire point. */
 .contact-form .honeypot {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+  /* Not rendered at all: a field parked off-screen is still a tab-order
+     and target-size problem, and form bots read the HTML, not the page. */
+  display: none;
 }
 
 .contact-privacy {

@@ -1,6 +1,5 @@
-/* SPDX-FileCopyrightText: 2023-2026 Sebastien Rousseau
-   SPDX-License-Identifier: Apache-2.0 OR MIT */
-/* askiso.io extensions (inherited from the pain001.com theme, by way of camt053.com) for the unmodified PRISM SSG theme. */
+/* SPDX-License-Identifier: MIT */
+/* Product-site component extensions for the unmodified PRISM SSG theme. */
 
 :root {
   /* Compatibility aliases used by the interactive validator and generated

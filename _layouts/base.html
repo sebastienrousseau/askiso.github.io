@@ -1,22 +1,23 @@
 <!DOCTYPE html>
-<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau -->
-<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
-<!-- The shared PRISM shell, as on pain001.com and camt053.com, with the
-     askiso.io additions: the WebAssembly engine, the contact form origin
-     and the two app stylesheets. `no-js` is removed before first paint. -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- The shared PRISM shell, with what an in-browser app needs on top: a
+     WebAssembly engine, a contact form host and the two app stylesheets.
+     `no-js` is removed before first paint. The site name, origin, images,
+     form host and publisher come from the page front matter (README.md). -->
 <html lang="{{language}}" class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{{title}}</title>
 
-    <!-- Same-origin scripts, styles and fonts; images only from cloudcdn.pro.
-         wasm-unsafe-eval lets the workspace and the playground compile the
-         askiso.wasm engine. It allows WebAssembly compilation only, not
-         eval() in JavaScript. The contact form posts to Formspree. -->
+    <!-- Same-origin scripts, styles and fonts. Images may also come from
+         the one host named by `image_origin`, and the contact form may post
+         to the one host named by `form_host`. 'wasm-unsafe-eval' lets the
+         workspace and the playground compile a WebAssembly engine; it
+         allows WebAssembly compilation only, not eval() in JavaScript. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: https://cloudcdn.pro; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self' https://formspree.io"
+      content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: {{image_origin}}; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self' {{form_host}}"
     />
     <meta http-equiv="Permissions-Policy" content="accelerometer=(), autoplay=(self), camera=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=()" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
@@ -28,22 +29,22 @@
     {{!apple}}
     {{!microsoft}}
 
-    <meta property="og:image" content="https://cloudcdn.pro/askiso/v1/og/askiso.png" />
+    <meta property="og:image" content="{{social_image}}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="AskISO: ISO 20022 validator and CBPR+ SR2025 workspace" />
-    <meta name="twitter:image" content="https://cloudcdn.pro/askiso/v1/og/askiso.png" />
+    <meta property="og:image:alt" content="{{social_image_alt}}" />
+    <meta name="twitter:image" content="{{social_image}}" />
     <meta name="accessibility" content="ARIA, fullKeyboardControl, noFlashingHazard" />
 
     <link rel="canonical" href="{{permalink}}" />
     <link rel="alternate" hreflang="{{language}}" href="{{permalink}}" />
     <link rel="alternate" hreflang="x-default" href="{{permalink}}" />
-    <link rel="alternate" type="application/rss+xml" title="AskISO RSS" href="/rss.xml" />
-    <link rel="alternate" type="application/atom+xml" title="AskISO Atom" href="/atom.xml" />
-    <link rel="alternate" type="application/feed+json" title="AskISO JSON Feed" href="/feed.json" />
+    <link rel="alternate" type="application/rss+xml" title="{{brand_name}} RSS" href="/rss.xml" />
+    <link rel="alternate" type="application/atom+xml" title="{{brand_name}} Atom" href="/atom.xml" />
+    <link rel="alternate" type="application/feed+json" title="{{brand_name}} JSON Feed" href="/feed.json" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" type="image/svg+xml" href="https://cloudcdn.pro/askiso/v1/logos/askiso.svg" sizes="any" />
-    <link rel="apple-touch-icon" href="https://cloudcdn.pro/askiso/v1/logos/askiso.png" />
+    {{#if icon_url}}<link rel="icon" type="image/svg+xml" href="{{icon_url}}" sizes="any" />{{/if}}
+    {{#if touch_icon_url}}<link rel="apple-touch-icon" href="{{touch_icon_url}}" />{{/if}}
 
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
@@ -56,21 +57,21 @@
         "@graph": [
           {
             "@type": "WebSite",
-            "@id": "https://askiso.io/#website",
-            "url": "https://askiso.io/",
-            "name": "AskISO",
+            "@id": "{{site_origin}}/#website",
+            "url": "{{site_origin}}/",
+            "name": "{{brand_name}}",
             "description": "{{description}}",
             "inLanguage": "{{language}}",
-            "publisher": { "@id": "https://askiso.io/#organization" }
+            "publisher": { "@id": "{{site_origin}}/#organization" }
           },
           {
             "@type": "Organization",
-            "@id": "https://askiso.io/#organization",
-            "name": "AskISO",
-            "url": "https://askiso.io/",
-            "logo": "https://cloudcdn.pro/askiso/v1/logos/askiso.png",
-            "description": "Open-source ISO 20022 tooling: validation, linting, scheme rule checks and SWIFT MT conversion.",
-            "sameAs": ["https://github.com/sebastienrousseau/askiso"]
+            "@id": "{{site_origin}}/#organization",
+            "name": "{{brand_name}}",
+            "url": "{{site_origin}}/",
+            "logo": "{{logo_url}}",
+            "description": "{{org_description}}",
+            "sameAs": ["{{repo_url}}"]
           },
           {
             "@type": "WebPage",
@@ -79,31 +80,31 @@
             "name": "{{title}}",
             "description": "{{description}}",
             "inLanguage": "{{language}}",
-            "isPartOf": { "@id": "https://askiso.io/#website" },
-            "publisher": { "@id": "https://askiso.io/#organization" },
+            "isPartOf": { "@id": "{{site_origin}}/#website" },
+            "publisher": { "@id": "{{site_origin}}/#organization" },
             "datePublished": "{{date}}"
           }
         ]
       }
     </script>
 
-    <!-- PRISM, then the askiso.io component extensions, then the AskISO
-         components (terminal sessions, deadline, contact, status colours).
-         The workspace and the playground load their own app stylesheet,
-         and only those two pages pay for it. Everything here lives in
-         _layouts/, so ssg fingerprints it and adds integrity hashes. -->
+    <!-- PRISM, then the product-site extensions, then the components PRISM
+         has no opinion about (terminal sessions, the notice band, the
+         contact form, status colours). The workspace and the playground
+         load their own app stylesheet, and only those two pages pay for
+         it. Everything here lives in _layouts/, so ssg fingerprints it and
+         adds integrity hashes. -->
     <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="{{site_path}}styles.css" />
-    <link rel="stylesheet" href="{{site_path}}askiso-prism.css" />
-    <link rel="stylesheet" href="{{site_path}}askiso.css" />
+    <link rel="stylesheet" href="{{site_path}}workspace-prism.css" />
+    <link rel="stylesheet" href="{{site_path}}components.css" />
     {{#if nav_playground}}<link rel="stylesheet" href="{{site_path}}playground.css" />{{/if}}
     {{#if nav_workspace}}<link rel="stylesheet" href="{{site_path}}workspace.css" />{{/if}}
     <link rel="preload" href="{{site_path}}terminal.js" as="script" />
     <script src="{{site_path}}theme-init.js"></script>
-    {{#block "head"}}{{/block}}
   </head>
 
-  <body class="prism-theme">
+  <body class="prism-theme" data-terminal-title="{{short_name}}">
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
     {{> header}}
@@ -115,11 +116,10 @@
     {{> footer}}
 
     <script src="{{site_path}}main.js" defer></script>
-    <script src="{{site_path}}askiso-prism.js" defer></script>
+    <script src="{{site_path}}workspace-prism.js" defer></script>
     <!-- Wraps shell blocks in terminal chrome and types them out. Not
          deferred: it is the last element in the body, so everything it
          changes is already parsed, and it runs before the first paint. -->
     <script src="{{site_path}}terminal.js"></script>
-    {{#block "scripts"}}{{/block}}
   </body>
 </html>

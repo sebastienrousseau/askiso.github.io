@@ -1,12 +1,17 @@
 {{#extends "base"}}
 {{#block "main"}}
+<!-- SPDX-License-Identifier: MIT -->
+<!-- The playground: three tools behind tabs (generate a sample, look up a
+     code, summarise the data set), every label from front matter (`pg_*`).
+     The app is up to five scripts the page names (`app_script_1` to
+     `app_script_5`); they own #gen-*, #codes-* and #stats-out (README.md). -->
 <section class="hero" aria-labelledby="pg-heading">
   <div class="container stack">
     <p class="eyebrow">{{eyebrow}}</p>
     <h1 id="pg-heading">{{headline}}</h1>
     <p class="lead">{{lead}}</p>
-    <p class="privacy"><span class="dot" aria-hidden="true"></span>Everything runs locally. Your messages never leave this tab.</p>
-    <p id="status">The engine loads automatically when you start using a tool.</p>
+    <p class="privacy"><span class="dot" aria-hidden="true"></span>{{pg_privacy}}</p>
+    <p id="status">{{pg_status}}</p>
   </div>
 </section>
 
@@ -16,9 +21,9 @@
 <nav class="tabs" aria-label="Tools" id="tools">
   <div class="wrap">
     <div class="tablist" role="tablist">
-      <button role="tab" aria-selected="true" data-panel="generate">Generate a sample</button>
-      <button role="tab" aria-selected="false" data-panel="codes">Code sets</button>
-      <button role="tab" aria-selected="false" data-panel="stats">The standard</button>
+      <button role="tab" type="button" id="tab-generate" aria-controls="panel-generate" aria-selected="true" data-panel="generate">{{pg_tab1}}</button>
+      <button role="tab" type="button" id="tab-codes" aria-controls="panel-codes" aria-selected="false" data-panel="codes">{{pg_tab2}}</button>
+      <button role="tab" type="button" id="tab-stats" aria-controls="panel-stats" aria-selected="false" data-panel="stats">{{pg_tab3}}</button>
     </div>
   </div>
 </nav>
@@ -26,31 +31,21 @@
 <div class="wrap">
 
   <!-- GENERATE -->
-  <section class="panel" data-panel="generate" data-active="true" role="tabpanel">
-    <h2>Generate a message</h2>
-    <p class="hint">Synthetic messages with valid identifiers and rail-appropriate defaults. Useful for testing pipelines without real payment data.</p>
+  <section class="panel" id="panel-generate" data-panel="generate" data-active="true" role="tabpanel" aria-labelledby="tab-generate">
+    <h2>{{pg_gen_title}}</h2>
+    <p class="hint">{{pg_gen_hint}}</p>
     <div class="row">
       <div class="field">
-        <label for="gen-type">Message type</label>
-        <select id="gen-type">
-          <option value="pacs.008">pacs.008 — FI to FI Customer Credit Transfer</option>
-          <option value="pacs.009">pacs.009 — Financial Institution Credit Transfer</option>
-          <option value="pain.001">pain.001 — Customer Credit Transfer Initiation</option>
-          <option value="camt.053">camt.053 — Bank to Customer Statement</option>
-        </select>
+        <label for="gen-type">{{pg_type_label}}</label>
+        <select id="gen-type">{{!pg_type_options}}</select>
       </div>
       <div class="field">
-        <label for="gen-preset">Rail</label>
-        <select id="gen-preset">
-          <option value="sepa">SEPA</option>
-          <option value="target2">TARGET2</option>
-          <option value="chaps">CHAPS</option>
-          <option value="standard">Standard</option>
-        </select>
+        <label for="gen-preset">{{pg_preset_label}}</label>
+        <select id="gen-preset">{{!pg_preset_options}}</select>
       </div>
       <div class="field">
-        <label for="gen-amount">Amount</label>
-        <input type="text" id="gen-amount" value="25000.00" size="10">
+        <label for="gen-amount">{{pg_amount_label}}</label>
+        <input type="text" id="gen-amount" value="{{pg_amount_value}}" size="10">
       </div>
       <button class="act" id="gen-go">Generate</button>
     </div>
@@ -58,13 +53,13 @@
   </section>
 
   <!-- CODES -->
-  <section class="panel" data-panel="codes" role="tabpanel">
-    <h2>External code sets</h2>
-    <p class="hint">Return reasons, payment purposes, transaction statuses and balance types. Search by code, name, or description.</p>
+  <section class="panel" id="panel-codes" data-panel="codes" role="tabpanel" aria-labelledby="tab-codes">
+    <h2>{{pg_codes_title}}</h2>
+    <p class="hint">{{pg_codes_hint}}</p>
     <div class="row">
       <div class="field grow-240">
-        <label for="codes-q">Code or keyword</label>
-        <input type="text" id="codes-q" value="AC04" placeholder="AC04, account closed, purpose…">
+        <label for="codes-q">{{pg_codes_label}}</label>
+        <input type="text" id="codes-q" value="{{pg_codes_value}}" placeholder="{{pg_codes_placeholder}}">
       </div>
       <button class="act" id="codes-go">Look up</button>
     </div>
@@ -72,48 +67,33 @@
   </section>
 
   <!-- STATS -->
-  <section class="panel" data-panel="stats" role="tabpanel">
-    <h2>The published standard</h2>
-    <p class="hint">Message definitions by business area, across every message set the Registration Authority publishes.</p>
+  <section class="panel" id="panel-stats" data-panel="stats" role="tabpanel" aria-labelledby="tab-stats">
+    <h2>{{pg_stats_title}}</h2>
+    <p class="hint">{{pg_stats_hint}}</p>
     <div class="out" id="stats-out"></div>
   </section>
 
-  <div class="notice">
-    <strong>Need the schema text?</strong> AskISO does not redistribute ISO 20022 specifications.
-    Download the message sets you need free of charge from
-    <a href="https://www.iso20022.org/iso-20022-message-definitions" rel="noopener">iso20022.org</a>,
-    then use the CLI for full XSD validation:
-    <code>askiso catalog add ~/Downloads/&lt;set&gt;.zip</code>.
-    <br><br>
-    This is not the official ISO 20022 site. The sole source of up-to-date material is
-    <a href="https://www.iso20022.org/" rel="noopener">iso20022.org</a>.
-  </div>
+  <div class="notice">{{!pg_notice}}</div>
 </div>
 
 <footer>
-  <div class="wrap">
-    <p><strong>AskISO</strong> — the ISO 20022 command line. This page runs the identical Go engine compiled to WebAssembly, so results match the CLI exactly.</p>
-    <p>Install: <code>go install github.com/sebastienrousseau/askiso/cmd/askiso@latest</code></p>
-    <p>Dual-licensed Apache-2.0 or MIT. ISO 20022 is a registered standard of the International Organization for Standardization.</p>
-  </div>
+  <div class="wrap">{{!pg_footer}}</div>
 </footer>
 </div>
 
-<!-- Prose below the tools. Somebody who came to generate a message does not
-     read it; somebody deciding whether this page or the workspace is the one
-     they want does, and so does a search engine. -->
+<!-- Prose below the tools, for the visitor choosing between this page and
+     the workspace, and for search engines. -->
 <section class="section" aria-labelledby="pg-about-heading">
   <div class="container prose">
-    <h2 id="pg-about-heading">About these tools</h2>
+    <h2 id="pg-about-heading">{{about_heading}}</h2>
     {{!content}}
   </div>
 </section>
 
-<!-- Deferred. It is the Go runtime's JavaScript shim, and nothing needs it
-     until the engine is instantiated — which happens on first interaction, not
-     on load. Loaded synchronously it blocked rendering for 600ms to deliver
-     17KB that would not be called for seconds, if at all. -->
-<script src="{{site_path}}wasm_exec.js" defer></script>
-<script src="{{site_path}}catalogue.js" defer></script>
-<script src="{{site_path}}playground.js" defer></script>
+<!-- Deferred, in order: an engine runtime first, then the app. -->
+{{#if app_script_1}}<script src="{{app_script_1}}" defer></script>{{/if}}
+{{#if app_script_2}}<script src="{{app_script_2}}" defer></script>{{/if}}
+{{#if app_script_3}}<script src="{{app_script_3}}" defer></script>{{/if}}
+{{#if app_script_4}}<script src="{{app_script_4}}" defer></script>{{/if}}
+{{#if app_script_5}}<script src="{{app_script_5}}" defer></script>{{/if}}
 {{/block}}

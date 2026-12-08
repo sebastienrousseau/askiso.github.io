@@ -1,12 +1,4 @@
-/* SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
-   SPDX-License-Identifier: Apache-2.0 OR MIT
-
-   The workspace: Sources, Ask, Studio.
-
-   Three columns on a wide screen, one on a narrow one, in that reading order —
-   what the answer is grounded in, the answer, and what you can take away. On a
-   phone the order matters more than the columns do, so Ask comes first and the
-   other two follow it. */
+/* SPDX-License-Identifier: MIT */
 
 .workspace {
   width: min(112rem, 100% - 3rem);
@@ -152,6 +144,7 @@
 
 .ws-chip {
   appearance: none;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--line);
@@ -229,6 +222,7 @@
 
 .workspace button.act {
   appearance: none;
+  min-height: 44px;
   background: var(--accent);
   color: var(--surface);
   border: 1px solid var(--accent);

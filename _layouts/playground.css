@@ -1,20 +1,4 @@
-/* SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
-   SPDX-License-Identifier: Apache-2.0 OR MIT
-
-   Playground component styles.
-
-   Everything is scoped under .playground. The page began life as a standalone
-   document with its own palette, its own header and its own idea of what a
-   button looks like, and several of those names mean something else in the
-   design system -- `.panel` most obviously, which is a tab panel here and a
-   feature block everywhere else. Scoping keeps the app's layout without letting
-   it argue with the rest of the site.
-
-   Everything visual comes from the design tokens: colours, both fonts, and the
-   corner radii. The page previously hardcoded "IBM Plex Mono", "IBM Plex Sans",
-   Spectral and a 2px radius, none of which the rest of the site uses any more.
-   That mismatch was the whole of why the page looked older than the pages
-   either side of it. */
+/* SPDX-License-Identifier: MIT */
 
 /* ---------------------------------------------------------------------------
    Shell
@@ -117,6 +101,7 @@
 
 .playground .tablist button {
   appearance: none;
+  min-height: 44px;
   background: none;
   border: 0;
   border-radius: 999px;
@@ -219,7 +204,7 @@
 .playground select {
   font-family: inherit;
   /* A `select` sizes itself to its widest option, and the widest here is
-     "pacs.008 — FI to FI Customer Credit Transfer". At 320px that made the
+     a long sample name. At 320px that made the
      control 353px wide inside a 280px column and the whole page scrolled
      sideways, which is the one thing WCAG 1.4.10 asks a layout not to do. */
   width: 100%;
@@ -244,6 +229,7 @@
 
 .playground button.act {
   appearance: none;
+  min-height: 44px;
   background: var(--accent);
   color: var(--accent-ink, var(--surface));
   border: 1px solid var(--accent);
