@@ -137,7 +137,13 @@ def social_descriptions(markup: str) -> tuple[str, bool]:
     for pat in (OG, TW):
         m = pat.search(markup)
         if m and m.group(2) != desc.group(1):
-            markup = markup[: m.start()] + m.group(1) + desc.group(1) + m.group(3) + markup[m.end():]
+            markup = (
+                markup[: m.start()]
+                + m.group(1)
+                + desc.group(1)
+                + m.group(3)
+                + markup[m.end() :]
+            )
             changed = True
     return markup, changed
 
@@ -148,7 +154,9 @@ def link_web_page(nodes: list[dict], key: str, target: str) -> None:
             n[key] = {"@id": target}
 
 
-def add_breadcrumbs(nodes: list[dict], rel: str, root: Path, titles: dict[str, str]) -> bool:
+def add_breadcrumbs(
+    nodes: list[dict], rel: str, root: Path, titles: dict[str, str]
+) -> bool:
     items = crumbs(rel, root, titles)
     if len(items) < 2:
         return False
@@ -165,7 +173,9 @@ def add_software(nodes: list[dict], markup: str) -> bool:
     return True
 
 
-def enrich_graph(markup: str, rel: str, root: Path, titles: dict[str, str]) -> tuple[str, bool]:
+def enrich_graph(
+    markup: str, rel: str, root: Path, titles: dict[str, str]
+) -> tuple[str, bool]:
     """Breadcrumbs everywhere but the home page; software where it is decided."""
     block = LD.search(markup)
     if not block:
@@ -181,7 +191,7 @@ def enrich_graph(markup: str, rel: str, root: Path, titles: dict[str, str]) -> t
     if not changed:
         return markup, False
     rebuilt = block.group(1) + json.dumps(graph, indent=2) + block.group(3)
-    return markup[: block.start()] + rebuilt + markup[block.end():], True
+    return markup[: block.start()] + rebuilt + markup[block.end() :], True
 
 
 def enrich(page: Path, root: Path, titles: dict[str, str]) -> bool:
@@ -211,7 +221,9 @@ def main() -> int:
             text += line + "\n"
         robots.write_text(text, encoding="utf-8")
 
-    print(f"seo-enrich: {done} page(s) given social descriptions, breadcrumbs and software markup")
+    print(
+        f"seo-enrich: {done} page(s) given social descriptions, breadcrumbs and software markup"
+    )
     return 0
 
 

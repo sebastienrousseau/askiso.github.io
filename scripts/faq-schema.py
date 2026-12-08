@@ -33,7 +33,9 @@ from pathlib import Path
 
 def text_of(markup: str) -> str:
     """Visible text of an HTML fragment, collapsed to one line."""
-    markup = re.sub(r"<(script|style)\b.*?</\1>", " ", markup, flags=re.DOTALL | re.IGNORECASE)
+    markup = re.sub(
+        r"<(script|style)\b.*?</\1>", " ", markup, flags=re.DOTALL | re.IGNORECASE
+    )
     markup = re.sub(r"<[^>]+>", " ", markup)
     return re.sub(r"\s+", " ", html.unescape(markup)).strip()
 
@@ -42,8 +44,11 @@ def extract(page: str) -> list[tuple[str, str]]:
     """Pair each question heading with the content up to the next heading."""
     pairs = []
     # Questions are h3; the h2s above them are section titles, not questions.
-    for m in re.finditer(r"<h3\b[^>]*>(.*?)</h3>(.*?)(?=<h[23]\b|</main>)",
-                         page, re.DOTALL | re.IGNORECASE):
+    for m in re.finditer(
+        r"<h3\b[^>]*>(.*?)</h3>(.*?)(?=<h[23]\b|</main>)",
+        page,
+        re.DOTALL | re.IGNORECASE,
+    ):
         question = text_of(m.group(1))
         answer = text_of(m.group(2))
         if question and answer:
@@ -71,9 +76,11 @@ def mark_one(path: Path) -> int:
             for q, a in pairs
         ],
     }
-    block = ('<script type="application/ld+json">'
-             + json.dumps(payload, ensure_ascii=False)
-             + "</script>")
+    block = (
+        '<script type="application/ld+json">'
+        + json.dumps(payload, ensure_ascii=False)
+        + "</script>"
+    )
     path.write_text(page.replace("</head>", block + "</head>", 1), encoding="utf-8")
     return len(pairs)
 
@@ -114,8 +121,9 @@ def main() -> int:
     page = path.read_text(encoding="utf-8")
     pairs = extract(page)
     if not pairs:
-        print("no questions found; refusing to emit empty FAQPage markup",
-              file=sys.stderr)
+        print(
+            "no questions found; refusing to emit empty FAQPage markup", file=sys.stderr
+        )
         return 1
 
     payload = {
@@ -131,9 +139,11 @@ def main() -> int:
         ],
     }
 
-    block = ('<script type="application/ld+json">'
-             + json.dumps(payload, ensure_ascii=False)
-             + "</script>")
+    block = (
+        '<script type="application/ld+json">'
+        + json.dumps(payload, ensure_ascii=False)
+        + "</script>"
+    )
 
     if "FAQPage" in page:
         print("FAQPage markup is already present; nothing to do")

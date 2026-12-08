@@ -79,8 +79,10 @@ LD = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.DO
 
 def meta(markup: str, name: str) -> str:
     """A meta tag's content, by name or by property."""
-    for pattern in (rf'<meta name="{name}" content="([^"]*)"',
-                    rf'<meta property="{name}" content="([^"]*)"'):
+    for pattern in (
+        rf'<meta name="{name}" content="([^"]*)"',
+        rf'<meta property="{name}" content="([^"]*)"',
+    ):
         found = re.search(pattern, markup)
         if found:
             return html.unescape(found.group(1))
@@ -96,7 +98,7 @@ def first_external_link(markup: str) -> str:
     claim.
     """
     body = markup
-    start = body.find('<main')
+    start = body.find("<main")
     if start >= 0:
         body = body[start:]
     for href in re.findall(r'<a\b[^>]*href="(https?://[^"]+)"', body):
@@ -239,7 +241,11 @@ def mark_authored_page(page: Path, out: Path) -> bool:
     nodes = graph.get("@graph", [])
     author = meta(markup, "author")
     published = published_of(markup, nodes)
-    if any(n.get("@id", "").endswith("#author") for n in nodes) or not author or not published:
+    if (
+        any(n.get("@id", "").endswith("#author") for n in nodes)
+        or not author
+        or not published
+    ):
         return False
 
     nodes.append(person_node())
@@ -247,7 +253,9 @@ def mark_authored_page(page: Path, out: Path) -> bool:
         node["author"] = {"@id": f"{SITE}/#author"}
         node["dateModified"] = published
 
-    markup = add_byline(replace_graph(markup, block, graph), author, published, AUTHOR_ROLE)
+    markup = add_byline(
+        replace_graph(markup, block, graph), author, published, AUTHOR_ROLE
+    )
     page.write_text(markup, encoding="utf-8")
     return True
 
@@ -288,7 +296,9 @@ def main() -> int:
         print("article-schema: no news directory", file=sys.stderr)
         return 1
 
-    marked = sum(mark_news_article(page, out) for page in sorted(news.glob("*/index.html")))
+    marked = sum(
+        mark_news_article(page, out) for page in sorted(news.glob("*/index.html"))
+    )
     authored = sum(
         mark_authored_page(out / rel / "index.html", out)
         for rel in AUTHORED

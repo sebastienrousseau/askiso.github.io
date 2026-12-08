@@ -48,7 +48,9 @@ def commit_dates() -> dict[str, str]:
     """Last commit date of every tracked file, from one `git log` pass."""
     out = subprocess.run(
         ["git", "log", "--format=%x00%cs", "--name-only", "--", str(CONTENT)],
-        capture_output=True, text=True, check=False,
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout
     dates: dict[str, str] = {}
     for chunk in out.split("\x00")[1:]:
@@ -62,7 +64,12 @@ def last_commit_date() -> str:
     date = os.environ.get("SITE_DATE")
     if date:
         return date
-    out = subprocess.run(["git", "log", "-1", "--format=%cs"], capture_output=True, text=True, check=False)
+    out = subprocess.run(
+        ["git", "log", "-1", "--format=%cs"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     return out.stdout.strip() or "1970-01-01"
 
 
@@ -79,18 +86,33 @@ def fix_page(page: Path, version: str, modified: str) -> str | None:
     m = CANONICAL.search(text)
     url = m.group(1) if m else None
     if url:
-        text = re.sub(r'(<meta property="og:url" content=")[^"]*(")', rf"\g<1>{url}\g<2>", text)
-        text = re.sub(r'(<link rel="alternate" hreflang="[^"]+" href=")[^"]*(")', rf"\g<1>{url}\g<2>", text)
-    text = re.sub(r'("datePublished": "[^"]*")', rf'\1,\n            "dateModified": "{modified}"', text, count=1)
+        text = re.sub(
+            r'(<meta property="og:url" content=")[^"]*(")', rf"\g<1>{url}\g<2>", text
+        )
+        text = re.sub(
+            r'(<link rel="alternate" hreflang="[^"]+" href=")[^"]*(")',
+            rf"\g<1>{url}\g<2>",
+            text,
+        )
+    text = re.sub(
+        r'("datePublished": "[^"]*")',
+        rf'\1,\n            "dateModified": "{modified}"',
+        text,
+        count=1,
+    )
     if page.relative_to(OUT).parts[0] in NOINDEX:
         text = ROBOTS_META.sub("", text)
-        text = text.replace("</head>", '<meta name="robots" content="noindex, follow"></head>', 1)
+        text = text.replace(
+            "</head>", '<meta name="robots" content="noindex, follow"></head>', 1
+        )
     page.write_text(text, encoding="utf-8")
     return url
 
 
 def title_of(page: Path) -> str:
-    m = re.search(r"<title>(.*?)</title>", page.read_text(encoding="utf-8"), flags=re.DOTALL)
+    m = re.search(
+        r"<title>(.*?)</title>", page.read_text(encoding="utf-8"), flags=re.DOTALL
+    )
     return m.group(1).strip() if m else page.parent.name
 
 
@@ -103,7 +125,9 @@ def write_sitemap(version: str, date: str) -> list[tuple[str, str]]:
         url = fix_page(page, version, modified)
         if url and page.relative_to(OUT).parts[0] not in SKIP_IN_SITEMAP:
             entries.append((url, title_of(page)))
-            rows.append(f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{modified}</lastmod>\n  </url>\n")
+            rows.append(
+                f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{modified}</lastmod>\n  </url>\n"
+            )
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{"".join(rows)}</urlset>\n',
@@ -142,7 +166,11 @@ def sri_mismatch(page: Path, tag: str, integrity: str) -> str | None:
     if not asset.is_file():
         return f"{page.relative_to(OUT)}: {ref.group(1)} (missing)"
     got = base64.b64encode(hashlib.new(algo, asset.read_bytes()).digest()).decode()
-    return None if got == want else f"{page.relative_to(OUT)}: {ref.group(1)} (hash differs)"
+    return (
+        None
+        if got == want
+        else f"{page.relative_to(OUT)}: {ref.group(1)} (hash differs)"
+    )
 
 
 def check_sri() -> list[str]:
@@ -171,7 +199,9 @@ def check_fragments() -> list[str]:
     ids = page_ids()
     bad = []
     for page in sorted(OUT.rglob("*.html")):
-        for path, frag in re.findall(r'href="(/[^"#?]*)#([^"]+)"', page.read_text(encoding="utf-8")):
+        for path, frag in re.findall(
+            r'href="(/[^"#?]*)#([^"]+)"', page.read_text(encoding="utf-8")
+        ):
             target = path if path.endswith("/") else path + "/"
             if frag not in ids.get(target, set()):
                 bad.append(f"{page.relative_to(OUT)}: {path}#{frag}")
@@ -186,27 +216,40 @@ def fail_on(problems: list[str], heading: str) -> None:
 
 def check_quality_gate() -> None:
     report = json.loads((OUT / "quality-gate-report.json").read_text(encoding="utf-8"))
-    issues = [f"{name}: {issue}" for name, p in report["pillars"].items() for issue in p["issues"]]
+    issues = [
+        f"{name}: {issue}"
+        for name, p in report["pillars"].items()
+        for issue in p["issues"]
+    ]
     if not issues and report["passed_pillars"] != report["total_pillars"]:
-        issues = [f"{report['passed_pillars']}/{report['total_pillars']} pillars passed"]
+        issues = [
+            f"{report['passed_pillars']}/{report['total_pillars']} pillars passed"
+        ]
     fail_on(issues, "quality gate failed")
-    print(f"quality gate: {report['passed_pillars']}/{report['total_pillars']} pillars, 0 issues")
+    print(
+        f"quality gate: {report['passed_pillars']}/{report['total_pillars']} pillars, 0 issues"
+    )
 
 
 def write_llms(entries: list[tuple[str, str]]) -> None:
     # The message reference is 2,845 generated pages; llms.txt names the
     # pages somebody wrote, and the reference by its index.
-    main = [(u, t) for u, t in entries if "/messages/" not in u or u.endswith("/messages/")]
+    main = [
+        (u, t) for u, t in entries if "/messages/" not in u or u.endswith("/messages/")
+    ]
     pages = "".join(f"- [{t}]({u})\n" for u, t in main)
     (OUT / "llms.txt").write_text(
-        f"# {CONFIG['site_name']}\n\n> {CONFIG['site_description']}\n\n## Pages\n\n{pages}", encoding="utf-8"
+        f"# {CONFIG['site_name']}\n\n> {CONFIG['site_description']}\n\n## Pages\n\n{pages}",
+        encoding="utf-8",
     )
 
 
 def main() -> None:
     version = os.environ.get("ASKISO_VERSION")
     if not version:
-        sys.exit("post-build: set ASKISO_VERSION (the askiso release the site reflects)")
+        sys.exit(
+            "post-build: set ASKISO_VERSION (the askiso release the site reflects)"
+        )
     date = last_commit_date()
     entries = write_sitemap(version, date)
     copy_site_files()

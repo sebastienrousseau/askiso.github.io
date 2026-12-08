@@ -27,7 +27,13 @@ import shutil
 import sys
 from pathlib import Path
 
-NESTED_COPIES = ("sitemap.xml", "rss.xml", "news-sitemap.xml", "robots.txt", "manifest.json")
+NESTED_COPIES = (
+    "sitemap.xml",
+    "rss.xml",
+    "news-sitemap.xml",
+    "robots.txt",
+    "manifest.json",
+)
 # news-sitemap.xml is rewritten from the news articles by
 # gen-news-sitemap.py; _headers and .ssg/ are for hosts that read them,
 # and the zone sets the headers here; the rest is build bookkeeping.
@@ -61,7 +67,9 @@ def drop_nested_copies(out: Path) -> int:
 def publish_not_found(out: Path) -> None:
     page = out / "404.html"
     text = page.read_text(encoding="utf-8")
-    text, count = ROBOTS_META.subn('<meta name="robots" content="noindex, follow">', text)
+    text, count = ROBOTS_META.subn(
+        '<meta name="robots" content="noindex, follow">', text
+    )
     if count != 1:
         sys.exit(f"prune-output: expected one robots meta in {page}, found {count}")
     text = HREFLANG_LINK.sub("", text)
@@ -74,7 +82,10 @@ def _is_not_found(url: str) -> bool:
 
 
 def prune_feeds(out: Path) -> None:
-    for name, tag, link in (("rss.xml", "item", r"<link>([^<]+)</link>"), ("atom.xml", "entry", r'<link href="([^"]+)"')):
+    for name, tag, link in (
+        ("rss.xml", "item", r"<link>([^<]+)</link>"),
+        ("atom.xml", "entry", r'<link href="([^"]+)"'),
+    ):
         path = out / name
         if not path.is_file():
             continue
@@ -83,13 +94,22 @@ def prune_feeds(out: Path) -> None:
             found = re.search(link, match.group(0))
             return "" if found and _is_not_found(found.group(1)) else match.group(0)
 
-        text = re.sub(rf"\s*<{tag}>.*?</{tag}>", keep, path.read_text(encoding="utf-8"), flags=re.DOTALL)
+        text = re.sub(
+            rf"\s*<{tag}>.*?</{tag}>",
+            keep,
+            path.read_text(encoding="utf-8"),
+            flags=re.DOTALL,
+        )
         path.write_text(text, encoding="utf-8")
     feed_path = out / "feed.json"
     if feed_path.is_file():
         feed = json.loads(feed_path.read_text(encoding="utf-8"))
-        feed["items"] = [i for i in feed.get("items", []) if not _is_not_found(i.get("url", ""))]
-        feed_path.write_text(json.dumps(feed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        feed["items"] = [
+            i for i in feed.get("items", []) if not _is_not_found(i.get("url", ""))
+        ]
+        feed_path.write_text(
+            json.dumps(feed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
 
 
 def main(argv: list[str]) -> None:
@@ -100,7 +120,9 @@ def main(argv: list[str]) -> None:
     publish_not_found(out)
     prune_feeds(out)
     (out / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf-8")
-    print(f"prune-output: removed {removed} nested copies; 404 published as 404.html only")
+    print(
+        f"prune-output: removed {removed} nested copies; 404 published as 404.html only"
+    )
 
 
 if __name__ == "__main__":

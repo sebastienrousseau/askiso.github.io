@@ -40,8 +40,10 @@ def main() -> int:
             return m.group(0)
         # role and label so it is announced as something to move into, rather
         # than as an unexplained tab stop.
-        return (f'<pre class="{classes}" tabindex="0" role="region" '
-                f'aria-label="Code block, scrollable"')
+        return (
+            f'<pre class="{classes}" tabindex="0" role="region" '
+            f'aria-label="Code block, scrollable"'
+        )
 
     touched = blocks = 0
     for page in root.rglob("*.html"):

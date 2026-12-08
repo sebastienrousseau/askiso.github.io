@@ -51,13 +51,15 @@ def main() -> int:
         if not date or not title:
             raise ValueError(f"{article}: news_publication_date and title are required")
         url = ET.SubElement(root, f"{{{SITEMAP}}}url")
-        ET.SubElement(url, f"{{{SITEMAP}}}loc").text = (
-            f"{args.base_url.rstrip('/')}/news/{article.stem}/"
-        )
+        ET.SubElement(
+            url, f"{{{SITEMAP}}}loc"
+        ).text = f"{args.base_url.rstrip('/')}/news/{article.stem}/"
         news = ET.SubElement(url, f"{{{NEWS}}}news")
         publication = ET.SubElement(news, f"{{{NEWS}}}publication")
         ET.SubElement(publication, f"{{{NEWS}}}name").text = "AskISO"
-        ET.SubElement(publication, f"{{{NEWS}}}language").text = data.get("language", "en-GB")
+        ET.SubElement(publication, f"{{{NEWS}}}language").text = data.get(
+            "language", "en-GB"
+        )
         ET.SubElement(news, f"{{{NEWS}}}publication_date").text = date
         ET.SubElement(news, f"{{{NEWS}}}title").text = title
         if data.get("keywords"):

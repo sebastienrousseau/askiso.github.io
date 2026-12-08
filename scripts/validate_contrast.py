@@ -170,7 +170,10 @@ def p3_failures(css: str, light: dict, toggle_dark: dict) -> list[str]:
     p3_media = block(css, r':root:not\(\[data-theme="light"\]\)', at)
     if p3_media != p3_dark:
         failures.append("P3 dark blocks disagree")
-    for name, base, over in (("light", light, p3_light), ("dark", toggle_dark, p3_dark)):
+    for name, base, over in (
+        ("light", light, p3_light),
+        ("dark", toggle_dark, p3_dark),
+    ):
         failures += luminance_drift(name, base, over)
         failures += check(f"{name} P3", {**base, **over})
     return failures
