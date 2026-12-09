@@ -34,6 +34,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 SITE = "https://askiso.io"
 
@@ -102,10 +103,22 @@ def first_external_link(markup: str) -> str:
     if start >= 0:
         body = body[start:]
     for href in re.findall(r'<a\b[^>]*href="(https?://[^"]+)"', body):
-        if "askiso.io" in href or "github.com/sebastienrousseau" in href:
+        if is_own_link(html.unescape(href)):
             continue
         return html.unescape(href)
     return ""
+
+
+def is_own_link(url: str) -> bool:
+    """True for askiso.io (or a subdomain) and the owner's GitHub pages."""
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower()
+    if host == "askiso.io" or host.endswith(".askiso.io"):
+        return True
+    return host == "github.com" and (
+        parts.path == "/sebastienrousseau"
+        or parts.path.startswith("/sebastienrousseau/")
+    )
 
 
 def article_node(page: Path, out: Path, markup: str) -> dict | None:

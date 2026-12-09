@@ -29,17 +29,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Read the pinned askiso commit
-        id: askiso
-        run: echo "sha=$(sed -n 's/^ASKISO_SHA ?= //p' Makefile)" >> "$GITHUB_OUTPUT"
-
+      # The pin comes from the pull request's Makefile, so it is checked to
+      # be a full commit hash before use, and fetched with plain git (no
+      # credentials) from the fixed public repository.
       - name: Check out askiso at the pinned commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: sebastienrousseau/askiso
-          ref: ${{ steps.askiso.outputs.sha }}
-          path: .askiso
-          persist-credentials: false
+        run: |
+          sha="$(sed -n 's/^ASKISO_SHA ?= //p' Makefile)"
+          if ! [[ "${sha}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::ASKISO_SHA in the Makefile is not a 40-hex commit"
+            exit 1
+          fi
+          git init -q .askiso
+          git -C .askiso fetch -q --depth 1 https://github.com/sebastienrousseau/askiso.git "${sha}"
+          git -C .askiso checkout -q --detach FETCH_HEAD
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
