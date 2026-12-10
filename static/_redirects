@@ -1,0 +1,4 @@
+# Retired paths: 301 to their replacement (Workers static assets _redirects).
+/contact/sent/ /thanks/ 301
+/contact/sent /thanks/ 301
+/contact/sent/index.html /thanks/ 301

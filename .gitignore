@@ -3,3 +3,7 @@
 node_modules/
 .wrangler/
 .cache/
+/.engine/
+/.askiso/
+/.theme/
+/content/messages/
