@@ -3,6 +3,14 @@
 All notable changes to askiso.io are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- The Cloudflare Workers say what they are: `askiso` is now `askiso-site` and
+  `askiso-preview` is now `askiso-site-preview`. The route and the site are
+  unchanged.
+
 ## [0.0.2]
 
 ### Added

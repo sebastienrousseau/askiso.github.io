@@ -71,8 +71,8 @@ Images load only from [cloudcdn.pro](https://cloudcdn.pro/).
 
 The site is served by Cloudflare Workers static assets
 (`.github/workflows/deploy-cloudflare.yml`): a dry run on pull requests, a
-preview Worker (`askiso-preview` on workers.dev) on `feat/**` pushes,
-and the production Worker (`askiso`, route `askiso.io/*`) from `main`.
+preview Worker (`askiso-site-preview` on workers.dev) on `feat/**` pushes,
+and the production Worker (`askiso-site`, route `askiso.io/*`) from `main`.
 Production deploys only when the repository variable
 `ASKISO_APEX_CUTOVER` is `true`.
 
