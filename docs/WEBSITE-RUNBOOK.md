@@ -17,6 +17,9 @@ Website workflow) until this site; the library's own documentation is the
 
 ## 1. Hosting and deploy
 
+- [x] Workers named by product and type
+  (2026-12-29: `askiso` is now `askiso-site` and `askiso-preview` is now
+  `askiso-site-preview`; earlier entries use the old names.)
 - [x] wrangler config: preview and env.production, route askiso.io/*
   (2026-12-08: `wrangler.jsonc`, `askiso-preview` with workers_dev,
   `env.production` `askiso` with route `askiso.io/*`, zone `askiso.io`.)
