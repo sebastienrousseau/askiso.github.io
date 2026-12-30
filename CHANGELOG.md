@@ -5,7 +5,16 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `make verify`, and CI jobs that check the README's shape, lint Markdown and
+  hold third-party dependencies to a baseline that only shrinks.
+- An OpenSSF Scorecard workflow, issue forms, a pull request template,
+  contributing, conduct, architecture and agent guides.
+
 ### Changed
+
+- The README follows the portfolio template.
 
 - The Cloudflare Workers say what they are: `askiso` is now `askiso-site` and
   `askiso-preview` is now `askiso-site-preview`. The route and the site are
