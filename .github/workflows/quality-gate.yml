@@ -101,6 +101,27 @@ jobs:
   # here without the theme change (or the reverse) is caught in review.
   # Bump THEME_SHA in the same pull request that runs make theme-sync.
   #
+  lint:
+    name: README, Markdown and dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: README, dependencies, front matter and contrast
+        run: make verify
+
+      - name: Markdown lint
+        run: npx --yes markdownlint-cli2@0.24.1
+
   layouts-theme:
     name: Layouts match the theme
     runs-on: ubuntu-latest

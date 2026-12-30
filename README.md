@@ -12,47 +12,123 @@
 
 <p align="center">
   <a href="https://github.com/sebastienrousseau/askiso.github.io/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/askiso.github.io/deploy-cloudflare.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/askiso.github.io"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/askiso.github.io?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
   <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
 </p>
 
 ---
 
-## What this repository is
+## Contents
 
-askiso.io introduces [AskISO](https://github.com/sebastienrousseau/askiso)
-and runs it: the workspace (`/workspace/`) and the playground
-(`/playground/`) run the AskISO engine in the browser, compiled to
-WebAssembly, so nothing a visitor pastes leaves the tab. The site also
-carries the documentation, the MCP server guides, the CBPR+ structured
-address briefing, and one reference page for each of the 2,845 published
-ISO 20022 message definitions.
+**Getting started**
 
-The engine (`askiso.wasm`) and the message pages are built from the
-library at the commit pinned in the `Makefile` (`ASKISO_SHA`, with
-`ASKISO_VERSION` the release the footer names). Bump them together, to a
-commit on askiso `main`, in the pull request that rebuilds the site.
+- [Install](#install): get the source and the tools
+- [Requirements](#requirements): what a build needs
+- [Quick Start](#quick-start): build it and open it
 
-## Build
+**The askiso.io ecosystem**
 
-The site is built with [ssg](https://github.com/sebastienrousseau/static-site-generator)
-0.0.77 and the Go toolchain the library asks for, both pinned in
-`mise.toml`:
+- [The askiso.io ecosystem](#the-askisoio-ecosystem): the library, the theme and the generator
 
-```sh
+**Reference**
+
+- [Capabilities at a glance](#capabilities-at-a-glance): what the site carries
+- [Ecosystem comparison](#ecosystem-comparison): where to find one
+- [Benchmarks](#benchmarks): what has and has not been measured
+- [Features](#features): how it treats what visitors paste
+- [Configuration](#configuration): files and variables
+- [Examples](#examples): common tasks
+
+**Operational**
+
+- [When not to use askiso.io](#when-not-to-use-askisoio): limitations
+- [Development](#development): checks and deployment
+- [Security](#security): reporting vulnerabilities
+- [Documentation](#documentation): reference guides
+- [Stability guarantees](#stability-guarantees): what stays put
+- [License](#license)
+
+---
+
+## Install
+
+To use AskISO there is nothing to install: open <https://askiso.io>. To work on
+the site:
+
+```bash
+git clone https://github.com/sebastienrousseau/askiso.github.io.git
+cd askiso.github.io
 mise install          # ssg and Go, as pinned in mise.toml
-make build            # clone askiso at ASKISO_SHA into .askiso/, build into public/, run every check
+```
+
+---
+
+## Requirements
+
+- [mise](https://mise.jdx.dev/), which installs
+  [ssg](https://github.com/sebastienrousseau/static-site-generator) 0.0.77 and Go
+- Python 3.11 or later for the build scripts
+- Git and a network connection: the first build clones the AskISO library
+
+---
+
+## Quick Start
+
+```bash
+make build            # build the engine and the site into public/, and run every check
 make serve            # build, then serve on http://127.0.0.1:8000
 ```
 
-Point `ASKISO_DIR` at an existing askiso checkout (at `ASKISO_SHA`) to
-skip the clone. `make build` fails on any of: the colour-token contrast
-gate (`scripts/validate_contrast.py`, WCAG AAA text and 3:1 non-text in
-both colour schemes), a dangling `#fragment`, an SRI hash that does not
-match its file, ssg's quality gate, ISO 20022 specification content
-(`.xsd`, `.pdf`, `.docx`) in the output, any `ssg audit` gate, or a
-non-canonical URL (`scripts/check-seo.py`). On pull requests CI also
-serves the build with the Worker and drives the workspace and the
-playground in Chrome with askiso's own browser checks.
+---
+
+## The askiso.io ecosystem
+
+| Component | Purpose | Use case |
+| :--- | :--- | :--- |
+| [askiso](https://github.com/sebastienrousseau/askiso) | The library, CLI, MCP server and language server | Checking messages outside the browser |
+| [ssg-themes](https://github.com/sebastienrousseau/ssg-themes.github.io) | The `workspace` theme `_layouts/` is copied from | Changing how the site looks |
+| [static-site-generator](https://github.com/sebastienrousseau/static-site-generator) | Builds and audits the pages | Every build |
+
+---
+
+## Capabilities at a glance
+
+| Area | Capability |
+| :--- | :--- |
+| Workspace | Checks a message in the browser at `/workspace/` |
+| Playground | Runs the engine's commands at `/playground/` |
+| Reference | One page for each of the 2,845 published ISO 20022 message definitions |
+| Guides | Documentation, MCP server setup and the CBPR+ structured address briefing |
+
+---
+
+## Ecosystem comparison
+
+This repository is a website. The library's README compares
+[AskISO with other validators](https://github.com/sebastienrousseau/askiso#ecosystem-comparison).
+
+---
+
+## Benchmarks
+
+The site has no recorded speed measurements. What each build does prove is in
+[Development](#development).
+
+---
+
+## Features
+
+- **Nothing pasted leaves the tab.** The engine is compiled to WebAssembly and
+  runs in the browser.
+- **No specification content.** The build fails if an ISO 20022 schema or
+  document would be published.
+- **Accessible colours.** Text meets WCAG AAA contrast in light and dark mode,
+  checked on every build.
+- **Images** load only from [cloudcdn.pro](https://cloudcdn.pro/).
+
+---
+
+## Configuration
 
 | Path | What it holds |
 | :--- | :--- |
@@ -65,9 +141,50 @@ playground in Chrome with askiso's own browser checks.
 | `wrangler.jsonc` | The Cloudflare Workers configuration |
 | `docs/WEBSITE-RUNBOOK.md` | The website standard's runbook for this site |
 
-Images load only from [cloudcdn.pro](https://cloudcdn.pro/).
+The engine and the message pages come from the library commit pinned in the
+`Makefile` as `ASKISO_SHA`; `ASKISO_VERSION` is the release the footer names.
+Move them together, to a commit on askiso's `main`.
 
-## Deploy
+---
+
+## Examples
+
+Build against a library checkout you already have, at `ASKISO_SHA`:
+
+```bash
+ASKISO_DIR=../askiso make build
+```
+
+Bring in a new version of the theme:
+
+```bash
+make theme-sync THEME_DIR=../ssg-themes.github.io/themes/workspace
+```
+
+---
+
+## When not to use askiso.io
+
+- **You check messages in bulk or in CI.** Use the
+  [CLI or the GitHub Action](https://github.com/sebastienrousseau/askiso).
+- **You need the official schemas.** Download them from
+  [iso20022.org](https://www.iso20022.org/); this site does not carry them.
+
+---
+
+## Development
+
+```bash
+make verify           # README, dependencies, front matter and contrast
+make build            # the full build and every check on its output
+```
+
+`make build` fails on a contrast below the WCAG thresholds, a broken `#fragment`,
+an integrity hash that does not match its file, specification content, any
+`ssg audit` gate, or a non-canonical URL. On pull requests CI also serves the
+build with the Worker and drives the workspace and the playground in Chrome.
+
+### Deployment
 
 The site is served by Cloudflare Workers static assets
 (`.github/workflows/deploy-cloudflare.yml`): a dry run on pull requests, a
@@ -75,6 +192,31 @@ preview Worker (`askiso-site-preview` on workers.dev) on `feat/**` pushes,
 and the production Worker (`askiso-site`, route `askiso.io/*`) from `main`.
 Production deploys only when the repository variable
 `ASKISO_APEX_CUTOVER` is `true`.
+
+---
+
+## Security
+
+Report vulnerabilities privately, as [`SECURITY.md`](SECURITY.md) describes.
+
+---
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Website runbook](docs/WEBSITE-RUNBOOK.md)
+- [Contributing](CONTRIBUTING.md) and [rules for agents](AGENTS.md)
+- [Changelog](CHANGELOG.md)
+- [AskISO documentation](https://askiso.io/docs/)
+
+---
+
+## Stability guarantees
+
+- **Versions** move in `0.0.1` steps.
+- **Addresses** stay put: a page that moves leaves a permanent redirect.
+
+---
 
 ## License
 

@@ -1,0 +1,21 @@
+{
+  "actions": [
+    "actions/checkout",
+    "actions/setup-go",
+    "actions/setup-node",
+    "actions/upload-artifact",
+    "cloudflare/wrangler-action",
+    "github/codeql-action/analyze",
+    "github/codeql-action/init",
+    "github/codeql-action/upload-sarif",
+    "ossf/scorecard-action"
+  ],
+  "images": [],
+  "python": [],
+  "tools": [
+    "cargo:ssg",
+    "go",
+    "markdownlint-cli2",
+    "wrangler"
+  ]
+}

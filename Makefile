@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
-.PHONY: all build engine serve theme-sync clean help
+.PHONY: all build verify engine serve theme-sync clean help
 
 # The askiso library the site is built from: the WebAssembly engine the
 # workspace and playground run, and the message reference pages. Bump the
@@ -14,10 +14,18 @@ all: build
 
 help:
 	@echo "make build  - build the engine and the site into public/, and run every check"
+	@echo "make verify - check the README, dependencies, front matter and contrast"
 	@echo "make engine - build askiso.wasm and the message pages from askiso at ASKISO_SHA"
 	@echo "make serve  - build, then serve public/ on http://127.0.0.1:8000"
 	@echo "make theme-sync THEME_DIR=<ssg-themes>/themes/workspace - copy _layouts/ from the theme"
 	@echo "make clean  - remove build output"
+
+# The checks that need no build. CI runs them first.
+verify:
+	python3 scripts/check-readme.py
+	python3 scripts/dependency-gate.py
+	python3 scripts/site-keys.py --check content
+	python3 scripts/validate_contrast.py
 
 $(ASKISO_DIR):
 	git clone --quiet --filter=blob:none --no-checkout $(ASKISO_REPO) $(ASKISO_DIR)
